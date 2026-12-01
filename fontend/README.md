@@ -1,3 +1,0 @@
-
-NguyenLuongKiet
-Son
