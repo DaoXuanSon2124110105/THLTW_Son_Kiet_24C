@@ -23,6 +23,8 @@ class Category extends Model
     protected function casts(): array
     {
         return [
+            'parent_id' => 'integer',
+            'sort_order' => 'integer',
             'is_featured' => 'boolean',
             'status' => 'boolean',
         ];
