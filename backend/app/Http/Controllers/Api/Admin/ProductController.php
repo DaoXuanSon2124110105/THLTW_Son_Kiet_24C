@@ -37,14 +37,29 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
-        abort_if(
-            $product->orderItems()->exists() || $product->stockTransactionItems()->exists(),
-            409,
-            'Sản phẩm đã có đơn hàng hoặc phiếu kho, hãy ẩn (status = false) thay vì xóa.'
-        );
-
         $product->delete();
 
         return response()->noContent();
+    }
+
+    public function trashed()
+    {
+        return ProductResource::collection(Product::onlyTrashed()->with(['category', 'brand'])->latest('deleted_at')->paginate(12));
+    }
+
+    public function restore(int $id)
+    {
+        $product = Product::onlyTrashed()->findOrFail($id);
+
+        abort_unless($product->category()->exists(), 409, 'Hãy khôi phục danh mục của sản phẩm trước.');
+        abort_if(
+            $product->brand_id !== null && ! $product->brand()->exists(),
+            409,
+            'Hãy khôi phục thương hiệu của sản phẩm trước.'
+        );
+
+        $product->restore();
+
+        return new ProductResource($product->load(['category', 'brand']));
     }
 }

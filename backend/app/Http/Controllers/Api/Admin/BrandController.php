@@ -43,4 +43,18 @@ class BrandController extends Controller
 
         return response()->noContent();
     }
+
+    public function trashed()
+    {
+        return BrandResource::collection(Brand::onlyTrashed()->latest('deleted_at')->paginate(12));
+    }
+
+    public function restore(int $id)
+    {
+        $brand = Brand::onlyTrashed()->findOrFail($id);
+
+        $brand->restore();
+
+        return new BrandResource($brand);
+    }
 }

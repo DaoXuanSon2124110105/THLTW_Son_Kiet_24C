@@ -44,4 +44,25 @@ class CategoryController extends Controller
 
         return response()->noContent();
     }
+
+    public function trashed()
+    {
+        return CategoryResource::collection(Category::onlyTrashed()->latest('deleted_at')->paginate(12));
+    }
+
+    public function restore(int $id)
+    {
+        $category = Category::onlyTrashed()->findOrFail($id);
+
+        // khôi phục con khi cha còn bị xóa thì danh mục sẽ bị "mồ côi"
+        abort_if(
+            $category->parent_id !== null && ! $category->parent()->exists(),
+            409,
+            'Hãy khôi phục danh mục cha trước.'
+        );
+
+        $category->restore();
+
+        return new CategoryResource($category);
+    }
 }

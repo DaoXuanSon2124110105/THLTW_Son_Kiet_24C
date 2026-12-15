@@ -16,7 +16,7 @@ class UpdateCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'parent_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->whereNull('parent_id')],
+            'parent_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->whereNull('parent_id')->withoutTrashed()],
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'slug' => ['sometimes', 'required', 'alpha_dash', 'max:255', Rule::unique('categories', 'slug')->ignore($this->route('category'))],
             'image' => ['nullable', 'string', 'max:255'],
