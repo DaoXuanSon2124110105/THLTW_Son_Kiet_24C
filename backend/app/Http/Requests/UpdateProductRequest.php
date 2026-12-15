@@ -16,8 +16,8 @@ class UpdateProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id' => ['sometimes', 'required', 'integer', 'exists:categories,id'],
-            'brand_id' => ['nullable', 'integer', 'exists:brands,id'],
+            'category_id' => ['sometimes', 'required', 'integer', Rule::exists('categories', 'id')->withoutTrashed()],
+            'brand_id' => ['nullable', 'integer', Rule::exists('brands', 'id')->withoutTrashed()],
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'slug' => ['sometimes', 'required', 'alpha_dash', 'max:255', Rule::unique('products', 'slug')->ignore($this->route('product'))],
             'sku' => ['nullable', 'string', 'max:80', Rule::unique('products', 'sku')->ignore($this->route('product'))],

@@ -11,6 +11,8 @@ class BrandResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            // chỉ xuất hiện ở bản ghi đã xóa mềm
+            'deleted_at' => $this->when($this->deleted_at !== null, $this->deleted_at),
             'name' => $this->name,
             'slug' => $this->slug,
             'logo' => $this->logo,

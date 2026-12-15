@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreProductRequest extends FormRequest
 {
@@ -14,8 +15,8 @@ class StoreProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'brand_id' => ['nullable', 'integer', 'exists:brands,id'],
+            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->withoutTrashed()],
+            'brand_id' => ['nullable', 'integer', Rule::exists('brands', 'id')->withoutTrashed()],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'alpha_dash', 'max:255', 'unique:products,slug'],
             'sku' => ['nullable', 'string', 'max:80', 'unique:products,sku'],
