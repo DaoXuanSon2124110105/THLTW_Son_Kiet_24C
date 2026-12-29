@@ -27,6 +27,13 @@ class ProductResource extends JsonResource
             'is_featured' => $this->is_featured,
             'category' => new CategoryResource($this->whenLoaded('category')),
             'brand' => new BrandResource($this->whenLoaded('brand')),
+            // size/màu còn bán: frontend cần product_variant_id để thêm vào giỏ
+            'variants' => $this->whenLoaded('variants', fn () => $this->variants->map(fn ($v) => [
+                'id' => $v->id,
+                'size' => $v->size,
+                'color' => $v->color,
+                'stock_qty' => $v->stock_qty,
+            ])->values()),
         ];
     }
 }
