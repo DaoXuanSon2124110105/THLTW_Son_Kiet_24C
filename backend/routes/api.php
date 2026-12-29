@@ -21,8 +21,8 @@ Route::get('/products', [ProductController::class, 'index']);
 // ===== THÀNH VIÊN =====
 Route::prefix('auth')->name('auth.')->group(function () {
     // Không cần token
-    Route::post('/register', [MemberAuthController::class, 'register'])->middleware('throttle:10,1')->name('register');
-    Route::post('/login', [MemberAuthController::class, 'login'])->middleware('throttle:5,1')->name('login');
+    Route::post('/register', [MemberAuthController::class, 'register'])->middleware('throttle:10,1,member-register')->name('register');
+    Route::post('/login', [MemberAuthController::class, 'login'])->middleware('throttle:5,1,member-login')->name('login');
 
     // Cần token thành viên: auth:sanctum (token hợp lệ) rồi user.type:member (đúng loại, chưa bị khóa)
     Route::middleware(['auth:sanctum', 'user.type:member'])->group(function () {
@@ -30,15 +30,15 @@ Route::prefix('auth')->name('auth.')->group(function () {
         Route::get('/me', [MemberAuthController::class, 'me'])->name('me');
 
         // Đổi mật khẩu bằng OTP qua email
-        Route::post('/password/otp', [MemberPasswordController::class, 'sendOtp'])->middleware('throttle:3,1')->name('password.otp');
-        Route::put('/password', [MemberPasswordController::class, 'update'])->middleware('throttle:10,1')->name('password.update');
+        Route::post('/password/otp', [MemberPasswordController::class, 'sendOtp'])->middleware('throttle:3,1,member-otp')->name('password.otp');
+        Route::put('/password', [MemberPasswordController::class, 'update'])->middleware('throttle:10,1,member-password')->name('password.update');
     });
 });
 
 // ===== QUẢN TRỊ =====
 Route::prefix('admin')->name('admin.')->group(function () {
     // (1) Đăng nhập: chưa có token nên nằm NGOÀI nhóm middleware
-    Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1')->name('login');
+    Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1,admin-login')->name('login');
 
     // (2) Mọi route bên dưới bắt buộc có token của admin
     Route::middleware(['auth:sanctum', 'user.type:admin'])->group(function () {

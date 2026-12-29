@@ -118,6 +118,22 @@ class AuthTest extends TestCase
         $this->postJson('/api/auth/login', ['email' => 'an@example.com', 'password' => 'sai'])->assertStatus(429);
     }
 
+    public function test_throttle_buckets_are_independent_per_endpoint(): void
+    {
+        $this->member();
+        $this->admin();
+
+        // 3 lần đăng ký + 3 lần đăng nhập admin KHÔNG được làm cạn lượt đăng nhập member (5/phút)
+        for ($i = 0; $i < 3; $i++) {
+            $this->postJson('/api/auth/register', [])->assertUnprocessable();
+            $this->postJson('/api/admin/login', ['email' => 'admin@example.com', 'password' => 'sai'])->assertUnauthorized();
+        }
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/auth/login', ['email' => 'an@example.com', 'password' => 'sai'])->assertUnauthorized();
+        }
+        $this->postJson('/api/auth/login', ['email' => 'an@example.com', 'password' => 'sai'])->assertStatus(429);
+    }
+
     // ---------------------------------------------------------------- Quản trị (6.6)
 
     public function test_admin_login_me_logout(): void
