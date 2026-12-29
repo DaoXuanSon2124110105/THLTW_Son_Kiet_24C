@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\MemberResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -78,5 +79,18 @@ class MemberAuthController extends Controller
     public function me(Request $request): MemberResource
     {
         return new MemberResource($request->user());
+    }
+
+    // PUT /api/auth/profile — Sửa thông tin thành viên (họ tên, số điện thoại, địa chỉ, ảnh đại diện)
+    public function updateProfile(UpdateProfileRequest $request): JsonResponse
+    {
+        $member = $request->user();
+        // validated() chỉ chứa các khóa đã khai báo trong rules() -> không thể lách để sửa role/status/email
+        $member->update($request->validated());
+
+        return response()->json([
+            'message' => 'Cập nhật thông tin thành công.',
+            'member' => new MemberResource($member->refresh()),
+        ]);
     }
 }

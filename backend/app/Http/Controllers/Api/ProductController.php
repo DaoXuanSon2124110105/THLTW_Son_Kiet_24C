@@ -12,7 +12,7 @@ class ProductController extends Controller
     public function index(): AnonymousResourceCollection
     {
         $products = Product::active()
-            ->with(['category', 'brand'])
+            ->with(['category', 'brand', 'variants' => fn ($q) => $q->active()->orderBy('size')])
             ->latest('id')
             ->paginate(12);
 

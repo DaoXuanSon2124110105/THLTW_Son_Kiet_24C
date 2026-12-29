@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Api\BrandController;
+use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\MemberAuthController;
 use App\Http\Controllers\Api\MemberPasswordController;
@@ -28,11 +29,24 @@ Route::prefix('auth')->name('auth.')->group(function () {
     Route::middleware(['auth:sanctum', 'user.type:member'])->group(function () {
         Route::post('/logout', [MemberAuthController::class, 'logout'])->name('logout');
         Route::get('/me', [MemberAuthController::class, 'me'])->name('me');
+        Route::put('/profile', [MemberAuthController::class, 'updateProfile'])->name('profile.update');
 
         // Đổi mật khẩu bằng OTP qua email
         Route::post('/password/otp', [MemberPasswordController::class, 'sendOtp'])->middleware('throttle:3,1,member-otp')->name('password.otp');
         Route::put('/password', [MemberPasswordController::class, 'update'])->middleware('throttle:10,1,member-password')->name('password.update');
     });
+});
+
+// ===== GIỎ HÀNG (bắt buộc token thành viên; token admin bị 403) =====
+Route::middleware(['auth:sanctum', 'user.type:member'])->prefix('cart')->name('cart.')->group(function () {
+    Route::get('/', [CartController::class, 'index'])->name('index');
+    Route::delete('/', [CartController::class, 'clear'])->name('clear');
+    Route::post('/items', [CartController::class, 'store'])->name('items.store');
+    Route::delete('/items', [CartController::class, 'destroyMany'])->name('items.destroyMany');
+    Route::put('/items/{itemId}', [CartController::class, 'update'])->whereNumber('itemId')->name('items.update');
+    Route::delete('/items/{itemId}', [CartController::class, 'destroy'])->whereNumber('itemId')->name('items.destroy');
+    Route::post('/promotion', [CartController::class, 'applyPromotion'])->name('promotion.apply');
+    Route::delete('/promotion', [CartController::class, 'removePromotion'])->name('promotion.remove');
 });
 
 // ===== QUẢN TRỊ =====

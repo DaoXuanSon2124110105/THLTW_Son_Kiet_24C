@@ -94,7 +94,7 @@ MAIL_HOST=smtp.gmail.com
 MAIL_PORT=587
 MAIL_USERNAME=your@gmail.com
 MAIL_PASSWORD=<App Password 16 ký tự>
-MAIL_SCHEME=tls   # hoặc để null với port 587
+MAIL_SCHEME=null   # hoặc để null với port 587
 MAIL_FROM_ADDRESS=your@gmail.com
 ```
 
@@ -114,4 +114,4 @@ MAIL_FROM_ADDRESS=your@gmail.com
 ## 7. Ghi chú kỹ thuật
 
 - Middleware `user.type:admin|member` (`EnsureUserType`) chạy **sau** `auth:sanctum`. Middleware cũ `admin` (`EnsureAdmin`) không còn được route nào dùng, giữ lại file để không xóa code của bạn; có thể xóa nếu muốn.
-- Test: `php artisan test` (24 test, trong đó 15 test mới ở `tests/Feature/Api/AuthTest.php`), đã chạy trên SQLite và MySQL.
+- Test: `php artisan test` (25 test, trong đó 16 test mới ở `tests/Feature/Api/AuthTest.php`), đã chạy trên SQLite và MySQL.
