@@ -16,3 +16,10 @@ export function calcDiscountPercent(
 
   return Math.round(((price - salePrice) / price) * 100);
 }
+
+export function formatDate(iso: string): string {
+  return new Date(iso).toLocaleString("vi-VN", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+}
